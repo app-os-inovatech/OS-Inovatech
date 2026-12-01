@@ -102,6 +102,7 @@ app.use('/api/admin/vouchers', require('./routes/admin-vouchers'));
 app.use('/api/categorias-despesa', require('./routes/categoriasDespesa'));
 app.use('/api/tecnico/profile', require('./routes/tecnico-profile'));
 app.use('/api/odoo/webhooks', require('./routes/odooWebhooks'));
+app.use('/api/odoo/status', require('./routes/odooStatus'));
 
 // Rota de teste
 app.get('/', (req, res) => {
@@ -157,6 +158,13 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`📍 URL: http://localhost:${PORT}`);
   console.log(`🌍 Ambiente: ${process.env.NODE_ENV || 'development'}\n`);
 });
+
+// Agendador das rotinas bancárias no GitHub (Pix Itaú e Santander); ver services/agendadorAutomacoes.js
+try {
+  require('./services/agendadorAutomacoes').iniciar();
+} catch (e) {
+  console.error('Agendador de automações não iniciou:', e.message);
+}
 
 // Keep alive para prevenir que o processo termine
 const keepAlive = setInterval(() => {
